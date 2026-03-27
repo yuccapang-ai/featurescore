@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>多配置区间评分计算工具（8 规则 + CSV 导出）</title>
+<title>多配置区间评分计算工具（纵向布局 + CSV 导出）</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -13,7 +13,7 @@
     color: #111827;
   }
   .page {
-    max-width: 1400px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 24px 24px 40px;
   }
@@ -23,24 +23,16 @@
     font-weight: 700;
   }
   .sub-title {
-    margin: 0 0 20px;
+    margin: 0 0 24px;
     color: #6b7280;
     font-size: 14px;
-  }
-  .layout {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-  }
-  .col {
-    flex: 1;
   }
   .card {
     background: #ffffff;
     border-radius: 10px;
     padding: 16px 18px 18px;
     box-shadow: 0 4px 10px rgba(15,23,42,.08);
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
   .card-title {
     font-size: 17px;
@@ -162,47 +154,42 @@
   <h1>多配置区间评分计算工具</h1>
   <p class="sub-title">支持 8 套规则配置；输入属性值，分别计算 8 套配置下的分数；结果可导出为 CSV。</p>
 
-  <div class="layout">
-    <!-- 左侧：规则配置 -->
-    <div class="col">
-      <div class="card">
-        <div class="card-title">规则配置（8 套，可切换标签）</div>
-        <div class="card-desc">
-          每套规则格式示例：
-          <pre>1  0-7946-1;6-5414-1;13-3071-1;...
+  <!-- 模块 1：规则配置 -->
+  <div class="card">
+    <div class="card-title">1. 规则配置（8 套，可切换标签）</div>
+    <div class="card-desc">
+      每套规则格式示例（保持你原来的格式不变）：
+      <pre>1  0-7946-1;6-5414-1;13-3071-1;...
 2  0-1768-1;0-1165-1;...
 3  0-1390-1;90-933-1;...</pre>
-          默认 8 套规则是同一套，你可以在对应标签中修改成不同配置。
-        </div>
-
-        <div class="tabs" id="ruleTabs"></div>
-        <div id="ruleContents"></div>
-      </div>
+      默认 8 套规则都是同一套，你可以在对应标签中修改成不同配置。
     </div>
 
-    <!-- 右侧：输入 + 结果 -->
-    <div class="col">
-      <div class="card">
-        <div class="card-title">输入待计算数据</div>
-        <div class="card-desc">
-          格式：每行 “属性ID 空格/Tab 数值”，例如：
-          <pre>1 191
+    <div class="tabs" id="ruleTabs"></div>
+    <div id="ruleContents"></div>
+  </div>
+
+  <!-- 模块 2：待计算数据 -->
+  <div class="card">
+    <div class="card-title">2. 输入待计算数据</div>
+    <div class="card-desc">
+      格式：每行 “属性ID 空格/Tab 数值”，例如：
+      <pre>1 191
 2 22
 3 2856</pre>
-        </div>
-        <textarea id="queryInput"></textarea>
-        <div class="actions">
-          <button onclick="calculate()">计算分数（8 套规则一起输出）</button>
-          <button class="secondary" id="downloadBtn" onclick="downloadCSV()" disabled>下载 CSV</button>
-        </div>
-      </div>
+    </div>
+    <textarea id="queryInput"></textarea>
+    <div class="actions">
+      <button onclick="calculate()">计算分数（8 套规则一起输出）</button>
+      <button class="secondary" id="downloadBtn" onclick="downloadCSV()" disabled>下载 CSV</button>
+    </div>
+  </div>
 
-      <div class="card">
-        <div class="card-title">计算结果</div>
-        <div id="resultOutput" class="card-desc">
-          结果将以表格形式显示，可复制到 Excel，或点击上方“下载 CSV”导出。
-        </div>
-      </div>
+  <!-- 模块 3：计算结果 -->
+  <div class="card">
+    <div class="card-title">3. 计算结果</div>
+    <div id="resultOutput" class="card-desc">
+      结果将以表格形式显示，每条输入在 8 套规则下的分数会同时展示。可复制到 Excel，或点击“下载 CSV”导出。
     </div>
   </div>
 </div>
@@ -233,8 +220,8 @@ const defaultRuleText = `
 21\t0-3053-1;20-2399-1;24-1561-1;27-876-1;30-618-1;32-332-1;34-128-1;36-81;38-219;40-296;42-362;44-443;46-514;48-584;50-578;52-609;54-636;56-553;58-497;60-517;62-523;64-534;66-546;68-556;70-622;73-623;76-644;80-423;85-472;92-458
 22\t0-545-1;0-206;1-424;2-605;3-681;4-817;5-896;6-1062;7-1121;8-1288;11-1055;13-1171;16-1285;20-1429;24-1524;30-1485;39-1676;49-1785;61-1956;80-2164;100-2388;127-2661;175-2924;237-3127;379-3658
 23\t0-2453;21-1260;27-889;30-877;34-867;36-850;38-631;40-373;42-357;44-282;46-203;48-163;49-60;50-55;51-12-1;52-42-1;53-185-1;54-254-1;55-341-1;56-403-1;58-485-1;60-443-1;62-421-1;64-452-1;66-479-1;68-485-1;70-476-1;72-509-1;75-589-1;79-604-1
-24\t0-13486-1;0-11988-1;1-9858-1;2-7405-1;3-5004-1;4-4-1;5-1015;6-5347
-25\t0-1763;70-1735;82-1448;90-747;98-564;108-413;113-308;118-205;122-46;128-164-1;136-269-1;143-236-1;147-294-1;150-355-1;153-443-1;156-544-1;160-542-1;163-535-1;166-570-1;169-530-1;172-547-1;176-596-1;181-577-1;186-262-1;189-232-1;193-159-1;198-155-1;204-158-1;213-156-1;236-42
+24\t0-13486-1;0-11988-1;1-9858-1;2-7405-1;3-5004-1;4-2414-1;5-1015;6-5347
+25\t0-1763;701735;82-1448;90-747;98-564;108-413;113-308;118-205;122-46;128-164-1;136-269-1;143-236-1;147-294-1;150-355-1;153-443-1;156-544-1;160-542-1;163-535-1;166-570-1;169-530-1;172-547-1;176-596-1;181-577-1;186-262-1;189-232-1;193-159-1;198-155-1;204-158-1;213-156-1;236-42
 26\t0-0;999999-0
 28\t0-2371-1;50-2926-1;251-2748-1;300-105;301-202;302-93;303-58;304-25;352-867-1;400-304-1;401-166-1;402-80-1;403-14;404-84;405-164;407-289;408-382;500-907;502-1030;503-1202;504-1309;506-1420;507-1491
 29\t0-1288-1;50-1939-1;252-1673-1;300-153;301-266;302-77;303-140;304-82;352-342-1;400-34-1;402-82;403-198;404-220;405-174;407-197;408-299;500-646;502-936;503-1321;504-1003;507-991
@@ -303,7 +290,7 @@ document.getElementById('queryInput').value =
 29\t304
 30\t304`;
 
-// 解析规则文本到 { attrId: [ {start, score}, ... ] }
+// 解析规则文本 -> { attrId: [ {start, score}, ... ] }
 function parseRules(text) {
   const rules = {};
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l);
@@ -330,7 +317,7 @@ function parseRules(text) {
   return rules;
 }
 
-// 左闭右开找得分
+// 左闭右开找分数
 function findScore(rules, attrId, val) {
   const arr = rules[attrId];
   if (!arr || arr.length === 0) return '';
@@ -403,7 +390,6 @@ function downloadCSV() {
   const header = ['attrId', 'value'];
   for (let i = 1; i <= 8; i++) header.push('rule' + i);
   const allRows = [header, ...currentResult];
-
   const lines = allRows.map(row =>
     row.map(cell => {
       const v = String(cell ?? '');
